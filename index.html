@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>범바위 간부수첩</title>
+<meta name="claude:search" content="A companion app for an interactive military romance-comedy story, styled like an army unit's officer handbook with olive covers and personnel record cards. Readers tap characters on a relationship map to open their record cards, browse the unit's chain of command and rank ladder, explore an illustrated base map, and switch between floor plans of the barracks and officers' quarters. Also works as a character relationship chart, lore wiki, and setting guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a story companion, dry and a little playful like the story itself
+   IDEA the olive-covered officer handbook of 범바위중대: personnel record cards, org charts, base maps, with one red 기밀 stamp
+   PICTURE the relationship map, two big nodes tied by a red secret line; then the chain of command, the base map and floor plans
+   COLOUR olive drab band, khaki paper ground, stamp red for the secret, slate blue for 재하
+   TYPE Black Han Sans stencil-like display + IBM Plex Sans KR text
+   LAYOUT olive header with tabs; each tab opens on its picture, card or info beside it on a laptop, stacked on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#E6E0CB,#161A12);--paper:light-dark(#F7F4EA,#21261B);--ink:light-dark(#1D2317,#E9E5D5);--mute:light-dark(#596050,#A7AC97);--line:light-dark(#CCC4AB,#3A4230);--olive:light-dark(#4A5A33,#A6BA82);--band:#36432A;--red:light-dark(#BF3327,#F2735F);--blue:light-dark(#2B5A72,#84B8D2);--sand:light-dark(#DDD3B6,#2E3426)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Black Han Sans","IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.1;letter-spacing:-.01em;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px}
+.lede{color:var(--mute);margin:8px 0 0;max-width:62ch}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--band);color:#EDEAD9}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-top:18px;padding-bottom:0}
+.brand{display:flex;align-items:center;gap:12px;padding-bottom:14px}
+.brand h1{font-size:26px;color:#F3F0E2}
+.brand p{margin:0;font-size:13px;color:#C3C8AE}
+.tabs{display:flex;gap:4px;overflow-x:auto}
+.tabs a{flex:none;display:flex;align-items:center;min-height:48px;padding:0 18px;color:#D6DAC4;text-decoration:none;font-weight:500;border-radius:10px 10px 0 0}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.tabs a:hover{color:#fff}
+.tabs a[aria-current=page]:hover{color:var(--ink)}
+</style>
+<header class="top">
+<div class="wrap">
+<div class="brand">
+<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 L35 9 V20 C35 29 28 35 20 38 C12 35 5 29 5 20 V9 Z" fill="#4F6138" stroke="#C9CFAE" stroke-width="2"/><path d="M11 24 L16 15 L20 21 L24 13 L29 24 Z" fill="#E6E0CB"/></svg>
+<div><h1>범바위 간부수첩</h1><p>솔뫼부대 3대대 2중대 · 신임 간부용</p></div>
+</div>
+<nav class="tabs" aria-label="수첩 목차">
+<a href="#people" data-tab="people">인물 관계도</a>
+<a href="#unit" data-tab="unit">부대 편성</a>
+<a href="#base" data-tab="base">영내 지도</a>
+<a href="#rooms" data-tab="rooms">막사 · 숙소</a>
+</nav>
+</div>
+</header>
+
+<style>
+.view{padding-top:clamp(20px,3vw,36px);padding-bottom:56px}
+.view[hidden]{display:none}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 24px;margin-bottom:20px}
+.head h2{font-size:clamp(30px,4vw,42px)}
+.split{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.split{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;min-height:500px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:600px){.fig{min-height:420px}}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);padding:12px 16px;border-top:1px solid var(--line)}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chips button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--paper);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--olive);border-color:var(--olive);color:var(--paper)}
+.rec{position:relative;overflow:hidden}
+.rec .hd{display:flex;justify-content:space-between;gap:12px;padding:12px 18px;background:var(--sand);border-bottom:1px solid var(--line);font-size:13px;color:var(--mute);border-radius:14px 14px 0 0}
+.rec .who{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:18px}
+.ava{width:76px;height:76px;border-radius:12px;display:grid;place-items:center;font-family:"Black Han Sans",sans-serif;font-size:34px;color:#fff}
+.rec h3{font-size:30px}
+.rank{margin:4px 0 0;color:var(--mute);font-size:14px}
+.rec dl{display:grid;grid-template-columns:7em minmax(0,1fr);margin:0;border-top:1px solid var(--line)}
+.rec dt,.rec dd{margin:0;padding:9px 18px;border-bottom:1px solid var(--line);font-size:14px}
+.rec dt{color:var(--mute);background:color-mix(in srgb,var(--sand) 45%,transparent);padding-right:8px}
+.rec .note{padding:16px 18px 20px;margin:0}
+.secret{margin:0 18px 18px;padding:14px 16px;border:2px dashed var(--red);border-radius:10px;font-size:14px}
+.secret strong{color:var(--red)}
+.stamp{position:absolute;right:14px;top:58px;transform:rotate(-12deg);border:3px solid var(--red);color:var(--red);font-family:"Black Han Sans",sans-serif;font-size:20px;padding:2px 10px;border-radius:6px;opacity:.85}
+</style>
+<main>
+<section class="view wrap" id="v-people" aria-labelledby="t-people">
+<div class="head">
+<div><h2 id="t-people">인물 관계도</h2><p class="lede">인물을 누르면 오른쪽에 인사기록카드가 열립니다. 빨간 점선은 부대 안에서 아무도 모르는 관계입니다.</p></div>
+</div>
+<div class="split">
+<div class="card">
+<div class="fig" id="graph"><svg id="gsvg" role="img" aria-label="등장인물 관계도"></svg></div>
+<div class="key">
+<span><svg width="26" height="6" aria-hidden="true"><line x1="0" y1="3" x2="26" y2="3" stroke="var(--red)" stroke-width="3" stroke-dasharray="6 4"/></svg>비밀 (과거 연인)</span>
+<span><svg width="26" height="6" aria-hidden="true"><line x1="0" y1="3" x2="26" y2="3" stroke="var(--olive)" stroke-width="2"/></svg>지휘 · 업무</span>
+<span><svg width="26" height="6" aria-hidden="true"><line x1="0" y1="3" x2="26" y2="3" stroke="var(--blue)" stroke-width="2" stroke-dasharray="2 4"/></svg>재하의 신경 쓰임</span>
+</div>
+</div>
+<div>
+<div class="chips" id="chips" aria-label="인물 선택"></div>
+<article class="card rec" id="rec" aria-live="polite"></article>
+</div>
+</div>
+</section>
+
+<style>
+.ladder{display:flex;flex-direction:column;gap:8px}
+.lv{display:grid;grid-template-columns:5.5em minmax(0,1fr) 7.5em;gap:12px;align-items:center;padding:12px 16px}
+.lv .u{font-weight:700}
+.lv .c{font-size:14px;color:var(--mute)}
+.lv .n{font-size:13px;color:var(--mute);text-align:right;white-space:nowrap}
+.bar{height:8px;border-radius:4px;background:var(--line);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--olive)}
+.lv.hot{border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
+.lv .tag{display:inline-block;font-size:12px;font-weight:500;color:#fff;background:var(--red);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.lv .tag.b{background:var(--blue)}
+.sib{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sib span{font-size:13px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.sib span.me{border-color:var(--red);color:var(--red);font-weight:500}
+.ranks{padding:18px}
+.ranks h3{font-size:22px;margin-bottom:4px}
+.rg{margin-top:16px}
+.rg p{margin:0 0 6px;font-size:13px;color:var(--mute)}
+.rr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rr span{padding:6px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:14px;white-space:nowrap}
+.rr span small{display:block;font-size:12px;color:var(--mute)}
+.rr span.p{border-color:var(--olive);background:color-mix(in srgb,var(--olive) 14%,var(--paper))}
+.rr i{font-style:normal;color:var(--mute)}
+@media(max-width:600px){.lv{grid-template-columns:minmax(0,1fr) auto}.lv .l{grid-column:1/-1;font-size:13px;color:var(--mute)}}
+</style>
+<section class="view wrap" id="v-unit" aria-labelledby="t-unit" hidden>
+<div class="head"><div><h2 id="t-unit">부대 편성</h2><p class="lede">큰 부대 안에 작은 부대가 들어가는 구조입니다. 회사로 치면 사단은 본사, 대대는 지사, 중대는 부서, 소대는 팀입니다.</p></div></div>
+<div class="split">
+<div class="ladder">
+<div class="card lv"><div class="l">사단</div><div><div class="u">솔뫼부대</div><div class="c">사단장 · 소장</div><div class="bar"><i style="width:100%"></i></div></div><div class="n">약 10,000명</div></div>
+<div class="card lv"><div class="l">연대</div><div><div class="u">연대 본부 <span class="c">(영외, 차로 20분)</span></div><div class="c">연대장 · 대령</div><div class="bar"><i style="width:76%"></i></div></div><div class="n">약 2,000명</div></div>
+<div class="card lv hot"><div class="l">대대</div><div><div class="u">3대대 새벽대대</div><div class="c">대대장 김대환 중령</div><div class="bar"><i style="width:58%"></i></div><div class="sib"><span>본부중대</span><span>1중대 · 이성민</span><span class="me">2중대 · 당신</span><span>3중대</span></div></div><div class="n">약 500명</div></div>
+<div class="card lv hot"><div class="l">중대</div><div><div class="u">2중대 범바위중대<span class="tag">당신</span></div><div class="c">중대장 당신(대위) · 행보관 박기태 상사</div><div class="bar"><i style="width:43%"></i></div><div class="sib"><span>중대본부</span><span>1소대</span><span>2소대</span><span class="me">3소대</span></div></div><div class="n">약 100명</div></div>
+<div class="card lv hot"><div class="l">소대</div><div><div class="u">3소대<span class="tag b">재하</span></div><div class="c">소대장 윤재하 중위 · 부소대장 강세훈 중사</div><div class="bar"><i style="width:28%"></i></div><div class="sib"><span>1분대</span><span>2분대</span><span>3분대</span></div></div><div class="n">약 30명</div></div>
+<div class="card lv"><div class="l">분대</div><div><div class="u">분대</div><div class="c">분대장 한도윤 병장 · 막내 오지훈 일병</div><div class="bar"><i style="width:14%"></i></div></div><div class="n">약 10명</div></div>
+</div>
+<div class="card ranks">
+<h3>계급표</h3>
+<p class="lede" style="font-size:14px">계급이 나이보다 먼저입니다. 재하는 나이와 상관없이 당신에게 경례하고 존댓말을 씁니다.</p>
+<div class="rg"><p>장교 · 부대를 지휘</p><div class="rr"><span>소위</span><i>›</i><span class="p">중위<small>재하</small></span><i>›</i><span class="p">대위<small>당신 · 이성민</small></span><i>›</i><span>소령</span><i>›</i><span class="p">중령<small>김대환</small></span><i>›</i><span>대령</span></div></div>
+<div class="rg"><p>부사관 · 실무 베테랑</p><div class="rr"><span>하사</span><i>›</i><span class="p">중사<small>강세훈</small></span><i>›</i><span class="p">상사<small>박기태</small></span><i>›</i><span>원사</span></div></div>
+<div class="rg"><p>병사 · 복무 중인 장병</p><div class="rr"><span>이병</span><i>›</i><span class="p">일병<small>오지훈</small></span><i>›</i><span>상병</span><i>›</i><span class="p">병장<small>한도윤</small></span></div></div>
+<div class="rg"><p>알아 두면 좋은 말</p>
+<div style="font-size:14px;display:grid;gap:6px">
+<div><b style="font-weight:500">간부</b> · 장교와 부사관을 함께 부르는 말</div>
+<div><b style="font-weight:500">행보관</b> · 행정보급관, 중대 살림을 맡은 상사</div>
+<div><b style="font-weight:500">다나까</b> · "~습니다", "~습니까"로 끝나는 군대 말투</div>
+<div><b style="font-weight:500">경례 · 답례</b> · 아랫사람이 먼저 경례, 윗사람이 받아 줌. 답례가 없으면 무시로 읽힘</div>
+</div></div>
+</div>
+</div>
+</section>
+
+<style>
+.mapbox{padding:10px}
+.mapbox svg{display:block;width:100%;height:auto;border-radius:10px}
+.mapbox .b{cursor:pointer}
+.mapbox .b:hover rect.s,.mapbox .b:focus rect.s{stroke:var(--red);stroke-width:4}
+.mapbox .b.sel rect.s{stroke:var(--red);stroke-width:4}
+.place{padding:18px}
+.place h3{font-size:28px;margin-top:4px}
+.place .k{font-size:13px;color:var(--mute)}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5em,1fr));gap:6px;margin-top:16px}
+.plist button{min-height:44px;text-align:left;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px}
+.plist button[aria-pressed=true]{border-color:var(--red);color:var(--red);font-weight:500}
+</style>
+<section class="view wrap" id="v-base" aria-labelledby="t-base" hidden>
+<div class="head"><div><h2 id="t-base">영내 지도</h2><p class="lede">정문에서 산 쪽으로 걸어 들어가는 구조입니다. 건물을 누르면 그곳에서 벌어지는 일을 볼 수 있습니다. 막사 사이는 걸어서 3~7분입니다.</p></div></div>
+<div class="split">
+<div class="card mapbox"><svg id="map" viewBox="0 0 960 900" role="img" aria-label="3대대 영내를 위에서 내려다본 지도"></svg></div>
+<div class="card place"><div id="pinfo" aria-live="polite"></div><div class="plist" id="plist" aria-label="시설 선택"></div></div>
+</div>
+</section>
+
+<style>
+.seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--sand);border-radius:12px;width:fit-content;max-width:100%}
+.seg button{min-height:44px;padding:0 16px;border:0;border-radius:9px;background:transparent;cursor:pointer;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--paper);box-shadow:0 1px 0 var(--line)}
+.planbox{padding:14px}
+.planbox svg{display:block;width:100%;height:auto}
+.rlist{display:grid;gap:0;padding:4px 18px 10px}
+.rlist div{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rlist div:last-child{border-bottom:0}
+.rlist i{width:18px;height:14px;margin-top:4px;border:1px solid #3B3F3D;border-radius:3px}
+.rlist b{font-weight:500}
+.fh{padding:18px 18px 6px}
+.fh h3{font-size:26px}
+.fh p{margin:6px 0 0;font-size:14px;color:var(--mute)}
+</style>
+<section class="view wrap" id="v-rooms" aria-labelledby="t-rooms" hidden>
+<div class="head"><div><h2 id="t-rooms">막사 · 숙소 평면도</h2><p class="lede">위에서 내려다본 방 배치입니다. 층을 바꾸면 방 설명도 함께 바뀝니다.</p></div>
+<div class="seg" id="floors" aria-label="층 선택"></div></div>
+<div class="split">
+<div class="card planbox"><svg id="plan" viewBox="0 0 700 300" role="img" aria-label="선택한 층의 평면도"></svg></div>
+<div class="card"><div class="fh" id="fh"></div><div class="rlist" id="rlist"></div></div>
+</div>
+</section>
+</main>
+
+<style>
+.foot{border-top:1px solid var(--line);padding:20px 0 32px;font-size:13px;color:var(--mute)}
+</style>
+<footer class="foot"><div class="wrap">죄송하면 군생활 끝나냐 · 설정 안내서. 부대명, 지명, 인물은 모두 가상입니다. 표시되지 않은 세부(분대 배정, 숙소 방 개수 등)는 설명을 위해 정한 것입니다.</div></footer>
+
+<script>
+{
+const P=[
+{id:'me',n:'당신',s:'당',r:'대위',job:'2중대장 (범바위중대)',c:'var(--red)',x:.3,y:.47,big:1,
+ f:[['나이·성별','플레이어가 정함'],['소속','3대대 2중대'],['재하가 부르는 말','대위님(공적) · 중대장님(사적)'],['숙소','간부 숙소 2층 왼쪽 끝']],
+ note:'재하를 지휘하고 평가하는 직속 상관. 반년 전 이별을 통보했고 마음을 접었다. 둘의 과거를 아는 사람은 부대에 없다.',sec:1},
+{id:'jh',n:'윤재하',s:'윤',r:'중위',job:'3소대장 · 신규 전입',c:'var(--blue)',x:.7,y:.47,big:1,
+ f:[['나이','26세 · 8월 17일생'],['체격','184cm · 77kg'],['버릇','곤란하면 뒷목을 문지름'],['좋아함','아이스 아메리카노, 사람 많은 자리'],['약점','당신의 무표정과 침묵'],['차','중고 회색 쏘나타']],
+ note:'겉은 사교적이고 유능한 좋은 장교. 속은 정리 못 한 미련과 질투. 자존심 때문에 사과를 못 한다. 옛 호칭이 새면 "…실수했습니다."',sec:1},
+{id:'kdh',n:'김대환',s:'김',r:'중령',job:'3대대장',c:'var(--olive)',x:.5,y:.11,
+ f:[['나이','45세'],['성격','엄격하고 공정, 부하를 아낌'],['입장','"일은 말솜씨로 하는 게 아니다"']],
+ note:'신임 소대장 관리를 당신에게 맡겼다. 재하가 실수하면 당신의 지도 책임도 함께 묻는다. 두 사람의 과거는 전혀 모른다.'},
+{id:'pkt',n:'박기태',s:'박',r:'상사',job:'2중대 행정보급관',c:'var(--olive)',x:.1,y:.22,
+ f:[['나이','47세'],['별명','중대의 어머니'],['습관','아침마다 탕비실에서 첫 잔']],
+ note:'중대 실무를 총괄하는 당신의 가장 믿을 만한 조력자. 눈치가 빠르지만 모르는 척한다. 재하에게는 "소대장님, 서류부터 하시지요."'},
+{id:'lsm',n:'이성민',s:'이',r:'대위',job:'1중대장 · 당신의 동기',c:'var(--olive)',x:.5,y:.86,
+ f:[['나이','29세'],['성격','스스럼없고 다정함'],['특이사항','재하가 신경 쓰는 줄 모름']],
+ note:'점심이나 복도에서 당신과 웃으며 얘기하는 일이 잦다. 다른 의도는 없다. 재하는 그를 볼 때마다 말끝이 날카로워진다.'},
+{id:'ksh',n:'강세훈',s:'강',r:'중사',job:'3소대 부소대장',c:'var(--olive)',x:.92,y:.2,
+ f:[['나이','29세'],['말투','말수 적고 건조한 다나까'],['이력','석 달간 3소대를 대행']],
+ note:'새 소대장의 실력을 조용히 시험한다. 재하가 당신 앞에서만 달라진다는 걸 가장 먼저 눈치채지만 말하지 않는다.'},
+{id:'hdy',n:'한도윤',s:'한',r:'병장',job:'3소대 분대장',c:'var(--olive)',x:.94,y:.74,
+ f:[['나이','22세'],['성격','성실, 말수 적음']],
+ note:'재하의 사격 실력을 보고 따르기 시작했다.'},
+{id:'ojh',n:'오지훈',s:'오',r:'일병',job:'3소대 막내',c:'var(--olive)',x:.76,y:.9,
+ f:[['나이','20세'],['성격','붙임성 좋음, 눈치 없음']],
+ note:'재하를 형처럼 따르고 "중대장님은 무서운 분이십니까?" 같은 질문을 한다.'}
+];
+const E=[['me','jh','전 연인 · 직속 상하','s'],['kdh','me','지휘','o'],['kdh','jh','평가','o'],['me','pkt','보좌','o'],['me','lsm','동기','o'],['jh','lsm','신경 쓰임','b'],['jh','ksh','부소대장','o'],['jh','hdy','분대장','o'],['jh','ojh','막내','o']];
+const by=Object.fromEntries(P.map(p=>[p.id,p]));
+let sel='jh';
+const g=document.getElementById('gsvg'),gb=document.getElementById('graph');
+const drawG=()=>{
+ const W=gb.clientWidth,H=gb.clientHeight,sm=W<520,m=sm?40:60;
+ const X=p=>m+p.x*(W-2*m),Y=p=>44+p.y*(H-100);
+ let h='';
+ for(const [a,b,l,t] of E){const A=by[a],B=by[b];const st=t=='s'?'stroke="var(--red)" stroke-width="4" stroke-dasharray="10 7"':t=='b'?'stroke="var(--blue)" stroke-width="2" stroke-dasharray="2 5"':'stroke="var(--olive)" stroke-width="1.6" opacity=".7"';
+  h+=`<line x1="${X(A)}" y1="${Y(A)}" x2="${X(B)}" y2="${Y(B)}" ${st}/>`;}
+ for(const p of P){const r=(p.big?(sm?30:40):(sm?20:26)),on=p.id==sel;
+  h+=`<g class="node" data-id="${p.id}" tabindex="0" role="button" aria-label="${p.n} ${p.r} 기록 보기" style="cursor:pointer">
+  ${on?`<circle cx="${X(p)}" cy="${Y(p)}" r="${r+7}" fill="none" stroke="${p.c}" stroke-width="3"/>`:''}
+  <circle cx="${X(p)}" cy="${Y(p)}" r="${r}" fill="${p.c}" stroke="var(--paper)" stroke-width="3"/>
+  <text x="${X(p)}" y="${Y(p)}" text-anchor="middle" dominant-baseline="central" fill="#fff" style="font-family:'Black Han Sans',sans-serif;font-size:${p.big?(sm?22:28):(sm?15:18)}px">${p.s}</text>
+  <text x="${X(p)}" y="${Y(p)+r+15}" text-anchor="middle" dominant-baseline="central" style="font-size:${p.big?15:13}px;font-weight:700;paint-order:stroke;stroke:var(--paper);stroke-width:5px" fill="var(--ink)">${p.n} ${p.r}</text></g>`;}
+ const R=p=>p.big?(sm?30:40):(sm?20:26);
+ const lab=(x,y,s,fs,fw,c)=>`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" style="font-size:${fs}px;font-weight:${fw};paint-order:stroke;stroke:var(--paper);stroke-width:6px;stroke-linejoin:round" fill="${c}">${s}</text>`;
+ for(const [a,b,l,t] of E){if(sm&&t=='o')continue;const A=by[a],B=by[b],ax=X(A),ay=Y(A),L=Math.hypot(X(B)-ax,Y(B)-ay),ux=(X(B)-ax)/L,uy=(Y(B)-ay)/L,ea=R(A)+8+(uy>.3?28:0),eb=R(B)+8+(uy<-.3?28:0),d=ea+(L-ea-eb)/2,mx=ax+ux*d,my=ay+uy*d;
+  h+=t=='s'?lab(mx,my-18,'전 연인',sm?14:16,700,'var(--red)')+lab(mx,my+19,'직속 상하',sm?12:13,500,'var(--red)'):lab(mx,my,l,13,500,t=='b'?'var(--blue)':'var(--mute)');}
+ g.innerHTML=h;
+};
+const ro=new ResizeObserver(drawG);ro.observe(gb);
+const rec=document.getElementById('rec'),chips=document.getElementById('chips');
+chips.innerHTML=P.map(p=>`<button type="button" data-id="${p.id}">${p.n}</button>`).join('');
+const pick=id=>{sel=id;const p=by[id];
+ for(const b of chips.children)b.setAttribute('aria-pressed',b.dataset.id==id);
+ rec.innerHTML=`<div class="hd"><span>인사기록카드</span><span>범바위중대 보관</span></div>
+ ${p.sec?'<div class="stamp">기밀</div>':''}
+ <div class="who"><div class="ava" style="background:${p.c}">${p.s}</div><div><h3>${p.n}</h3><p class="rank">${p.r} · ${p.job}</p></div></div>
+ <dl>${p.f.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+ <p class="note">${p.note}</p>
+ ${p.sec?'<div class="secret"><strong>비공개 기록</strong> · 대학 시절부터 약 2년 연애. 재하의 잠적과 약속 취소, 다른 여자가 반복됐고 마지막은 생일 당일 잠적. 이별은 당신이 통보했다. 같은 지휘 계통의 사적 관계는 금기라, 소문이 나면 둘 다 곤란하다.</div>':''}`;
+ drawG();};
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.id)});
+g.addEventListener('click',e=>{const n=e.target.closest('.node');if(n)pick(n.dataset.id)});
+g.addEventListener('keydown',e=>{const n=e.target.closest('.node');if(n&&(e.key=='Enter'||e.key==' ')){e.preventDefault();pick(n.dataset.id);requestAnimationFrame(()=>g.querySelector(`[data-id="${n.dataset.id}"]`)?.focus())}});
+pick(sel);
+
+const B=[
+{id:'q',n:'간부 숙소',sub:'언덕 위 · 2층',x:380,y:176,w:200,h:62,d:'독신 간부 숙소. 2층 복도 양끝에 당신과 재하의 방이 있다. 행정 절차상의 우연이다. 밤 복도에서는 농담이 줄어든다.',k:'두 사람이 자주 마주침',hot:1},
+{id:'mess',n:'식당',sub:'간부석 · 병사석',x:150,y:300,w:180,h:70,d:'점심 줄이 길다. 재하는 대각선 자리에 앉아 당신과 이성민 대위의 대화를 듣는다.',k:'12:00 중식'},
+{id:'gym',n:'체력단련장',sub:'컨테이너 동',x:395,y:306,w:170,h:56,d:'덤벨과 철봉이 있다. 재하가 일과 후 자주 들른다.',k:'일과 후'},
+{id:'px',n:'대대 마트',sub:'커피 · 컵라면',x:640,y:300,w:170,h:70,d:'커피, 과자, 컵라면, 아이스 아메리카노 캔이 있다.',k:'편의 시설'},
+{id:'c1',n:'1중대 막사',sub:'이성민 대위',x:150,y:410,w:180,h:74,d:'이성민 대위가 이끄는 1중대의 막사.',k:'이웃 중대'},
+{id:'c2',n:'2중대 막사',sub:'주요 무대',x:395,y:404,w:170,h:86,d:'당신의 중대. 2층에 중대장실과 3소대장실이 있어 하루에도 몇 번씩 마주친다. 막사 · 숙소 탭에서 층별 구조를 볼 수 있다.',k:'이야기의 중심',hot:1},
+{id:'c3',n:'3중대 막사',sub:'다른 중대',x:640,y:410,w:170,h:74,d:'다른 중대의 막사.',k:'이웃 중대'},
+{id:'pg',n:'연병장',sub:'아침 구보 · 점검',x:160,y:535,w:640,h:180,d:'흙 운동장. 06:30 기상 구보와 각종 점검이 열린다. 가로지르면 막사 사이를 금방 오갈 수 있다.',k:'06:30 구보',dirt:1},
+{id:'hq',n:'대대 행정동',sub:'대대장실 · 간부 회의',x:80,y:768,w:220,h:68,d:'1층 상황실과 각 과, 2층 대대장실과 간부 회의실. 매일 08:30 간부 회의. 좌석이 계급순이라 당신과 재하는 멀리 앉는다.',k:'08:30 간부 회의',hot:1},
+{id:'park',n:'간부 주차장',sub:'재하의 회색 쏘나타',x:630,y:766,w:250,h:74,d:'행정동 옆 간부 주차장. 재하의 중고 회색 쏘나타가 서 있다.',k:'출퇴근',lot:1},
+{id:'gate',n:'정문 위병소',sub:'',x:500,y:822,w:52,h:32,d:'병사 근무자가 서는 곳. 출입하는 간부도 신분증을 보여 준다.',k:'출입'},
+{id:'range',n:'사격장 · 훈련장',sub:'영외 북쪽',x:330,y:18,w:300,h:100,d:'부대 밖 북쪽 산자락. 차량이나 걸어서 이동한다. 사격 훈련 시즌에는 간부가 상주한다.',k:'영외',dirt:1}
+];
+const map=document.getElementById('map');
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+let t='<rect width="960" height="900" fill="#DCE5C8"/><rect width="960" height="140" fill="#C3D5A6"/><path d="M0 128 Q240 98 480 126 T960 116" fill="none" stroke="#97AE7C" stroke-width="1.5" stroke-dasharray="6 5"/>';
+const trees=[];for(let i=0;i<18;i++)trees.push([20+i*55+rnd()*20,30+rnd()*80,18+rnd()*10]);
+for(let i=0;i<7;i++){trees.push([70+rnd()*8,200+i*80,15+rnd()*6]);trees.push([886+rnd()*8,200+i*80,15+rnd()*6])}
+trees.push([300,196,19],[330,238,16],[760,200,18],[830,236,17],[180,206,17],[110,232,18],[360,800,15],[410,826,16]);
+t+='<rect x="40" y="150" width="880" height="710" rx="18" fill="#B5CF94" stroke="#3E4A42" stroke-width="2" stroke-dasharray="10 6"/>';
+t+='<g fill="none" stroke="#D9D6CC" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M480 900 V740"/><rect x="130" y="510" width="700" height="230" rx="44"/><path d="M355 510 V280 H605 V510 M480 280 V245 M605 280 H655 V240"/></g>';
+t+=trees.map(([x,y,r])=>{const c=['#7FA862','#5E8F4A','#9FC07A'][Math.floor(rnd()*3)];return `<circle cx="${x+3}" cy="${y+4}" r="${r}" fill="#000" opacity=".1"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#46703D" stroke-width="1.5"/><circle cx="${x-r*.3}" cy="${y-r*.3}" r="${r*.35}" fill="#fff" opacity=".18"/>`}).join('');
+t+='<rect x="610" y="184" width="100" height="52" rx="3" fill="#D9D6CC"/>';
+t+=B.map(b=>{const fill=b.hot?'#E9A27F':b.dirt?'#DCC9A3':b.lot?'#D9D6CC':'#CDD0C6',ink=b.hot?'#5A2412':'#2F3A33',cx=b.x+b.w/2,big=b.w>120;
+ return `<g class="b" data-id="${b.id}" tabindex="0" role="button" aria-label="${b.n}"><rect x="${b.x+4}" y="${b.y+5}" width="${b.w}" height="${b.h}" rx="4" fill="#000" opacity=".12"/><rect class="s" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="4" fill="${fill}" stroke="${b.hot?'#8A3F22':'#3E4A42'}" stroke-width="2"/>${b.lot?[1,2,3,4].map(i=>`<line x1="${b.x+i*50}" y1="${b.y}" x2="${b.x+i*50}" y2="${b.y+b.h}" stroke="#F5F2EA" stroke-width="2"/>`).join('')+`<rect x="${b.x+113}" y="${b.y+14}" width="24" height="44" rx="6" fill="#8E9496" stroke="#2F3A33" stroke-width="2"/>`:''}${big?`<text x="${cx}" y="${b.y+b.h/2-(b.sub?9:0)}" text-anchor="middle" dominant-baseline="central" fill="${ink}" style="font-size:${b.id=='pg'?22:16}px;font-weight:700">${b.n}</text>${b.sub?`<text x="${cx}" y="${b.y+b.h/2+13}" text-anchor="middle" dominant-baseline="central" fill="${ink}" opacity=".75" style="font-size:12px">${b.sub}</text>`:''}`:''}</g>`}).join('');
+t+='<text x="526" y="880" text-anchor="middle" fill="#2F3A33" style="font-size:13px;font-weight:700">정문</text><path d="M900 820 l0 -30 l-8 12 m8 -12 l8 12" stroke="#2F3A33" stroke-width="2" fill="none"/><text x="900" y="842" text-anchor="middle" fill="#2F3A33" style="font-size:14px;font-weight:700">N</text>';
+map.innerHTML=t;
+const pinfo=document.getElementById('pinfo'),plist=document.getElementById('plist');
+plist.innerHTML=B.map(b=>`<button type="button" data-id="${b.id}">${b.n}</button>`).join('');
+const place=id=>{const b=B.find(x=>x.id==id);
+ pinfo.innerHTML=`<span class="k">${b.k}</span><h3>${b.n}</h3><p style="margin:10px 0 0">${b.d}</p>`;
+ for(const x of plist.children)x.setAttribute('aria-pressed',x.dataset.id==id);
+ for(const x of map.querySelectorAll('.b'))x.classList.toggle('sel',x.dataset.id==id);};
+plist.addEventListener('click',e=>{const b=e.target.closest('button');if(b)place(b.dataset.id)});
+map.addEventListener('click',e=>{const b=e.target.closest('.b');if(b)place(b.dataset.id)});
+map.addEventListener('keydown',e=>{const b=e.target.closest('.b');if(b&&(e.key=='Enter'||e.key==' ')){e.preventDefault();place(b.dataset.id)}});
+place('c2');
+
+const C={me:'#F2C9B3',jh:'#A9CBE0',etc:'#E8E4DA',wash:'#D6E9EA',st:'#E4E2DC',dorm:'#DCD6EC',d3:'#C7BCE3',cmd:'#F4E2B8',meet:'#CFE3C4',pl:'#D3E2EC',duty:'#F2D2C6',arm:'#D7D3CA'};
+const F=[
+{id:'q2',b:'간부 숙소 2층',t:'숙소 2F',d:'언덕 위 독신 간부 숙소. 출퇴근 시간이 겹쳐 복도에서 자주 마주친다. 숙소 안 음주 금지.',
+ r:[[20,30,130,100,'당신의 방','복도 왼쪽 끝','me','계단과 가까운 쪽 끝 방'],[150,30,130,100,'간부 방','','etc'],[280,30,130,100,'간부 방','','etc'],[410,30,130,100,'간부 방','','etc'],[540,30,140,100,'재하의 방','복도 오른쪽 끝','jh','반대편 끝. 아침마다 당신의 방 앞을 지나며 인사한다'],[20,170,90,100,'계단','','st'],[110,170,130,100,'간부 방','','etc'],[240,170,130,100,'간부 방','','etc'],[370,170,130,100,'간부 방','','etc'],[500,170,180,100,'공용 세탁실','선착순','wash','복도 끝. 밤에 마주치기 쉬운 곳']],
+ pins:[[85,112,'당신','var(--red)'],[610,112,'재하','var(--blue)']],path:'',lab:'복도 · 밤마다 깜빡이는 형광등',ex:[['다른 간부 방','다른 독신 간부들','etc']]},
+{id:'b3',b:'2중대 막사 3층',t:'막사 3F',d:'병사들이 자고 쉬는 생활관 층. 22:00 점호, 22:30 소등.',
+ r:[[20,30,80,240,'계단','','st'],[100,30,290,100,'1소대 생활관','','dorm','병사 숙소'],[390,30,290,100,'2소대 생활관','','dorm','병사 숙소'],[100,170,370,100,'3소대 생활관','재하의 소대원','d3','한도윤, 오지훈을 포함한 병사 30여 명'],[470,170,210,100,'샤워장','공용','wash','공용 샤워장']],pins:[],path:'',lab:'복도'},
+{id:'b2',b:'2중대 막사 2층',t:'막사 2F',d:'간부들이 일하는 층. 재하는 복도 맨 끝 방이라 드나들 때마다 중대장실 앞을 지나야 한다.',
+ r:[[20,30,80,240,'계단','','st'],[100,30,200,100,'중대장실','연병장 쪽 창','me','당신의 집무실. 단둘이 일할 때는 문을 반쯤 열어 두는 관행'],[300,30,170,100,'1소대장실','','pl','다른 소대장'],[470,30,210,100,'2소대장실','','pl','다른 소대장'],[100,170,200,100,'행보관실','중대장실 맞은편','cmd','박기태 상사'],[300,170,190,100,'회의실','','meet','중대 회의'],[490,170,190,100,'3소대장실','복도 맨 끝','jh','재하의 사무실']],
+ pins:[[150,106,'당신','var(--red)'],[585,250,'재하','var(--blue)'],[200,252,'박기태','#6B706A']],path:'M104 150 H585 V166',lab:'',win:1},
+{id:'b1',b:'2중대 막사 1층',t:'막사 1F',d:'행정과 지원 시설. 아침마다 탕비실에서 박기태 상사가 첫 잔을 탄다.',
+ r:[[20,30,80,240,'계단','','st'],[100,30,350,100,'행정반','중대 사무실','cmd','서류와 보고가 모이는 곳'],[450,30,230,100,'당직실','','duty','밤과 주말 당직 근무자'],[100,170,190,100,'탕비실','커피 머신','me','커피 머신, 정수기, 믹스커피 상자'],[290,170,180,100,'무기고','잠금','arm','소총 보관, 늘 잠겨 있음'],[470,170,210,100,'세탁실','공용','wash','공용 세탁기']],pins:[],path:'',lab:'복도 · 출입구'}
+];
+const plan=document.getElementById('plan'),floors=document.getElementById('floors'),fh=document.getElementById('fh'),rlist=document.getElementById('rlist');
+floors.innerHTML=F.map(f=>`<button type="button" data-id="${f.id}">${f.t}</button>`).join('');
+const floor=id=>{const f=F.find(x=>x.id==id);
+ let s='<rect x="20" y="30" width="660" height="240" fill="#F7F5F0"/>';
+ s+=f.r.map(([x,y,w,h,n,sub,k])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${C[k]}" stroke="#3B3F3D" stroke-width="2"/><text x="${x+w/2}" y="${y+h/2-(sub?10:0)}" text-anchor="middle" dominant-baseline="central" fill="#2F3A33" style="font-size:16px;font-weight:700">${n}</text>${sub?`<text x="${x+w/2}" y="${y+h/2+12}" text-anchor="middle" dominant-baseline="central" fill="#55615A" style="font-size:12px">${sub}</text>`:''}`).join('');
+ if(f.win)s+='<line x1="120" y1="30" x2="280" y2="30" stroke="#8FBAD3" stroke-width="7"/>';
+ if(f.path)s+=`<path d="${f.path}" fill="none" stroke="#BF3327" stroke-width="3" stroke-dasharray="8 5"/>`;
+ if(f.lab)s+=`<text x="390" y="150" text-anchor="middle" dominant-baseline="central" fill="#6B706A" style="font-size:12px">${f.lab}</text>`;
+ s+=f.pins.map(([x,y,l,c])=>`<rect x="${x-26}" y="${y-11}" width="52" height="22" rx="11" fill="${c}"/><text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" fill="#fff" style="font-size:12px;font-weight:700">${l}</text>`).join('');
+ s+='<rect x="20" y="30" width="660" height="240" fill="none" stroke="#3B3F3D" stroke-width="5"/>';
+ plan.innerHTML=s;plan.setAttribute('aria-label',f.b+' 평면도');
+ fh.innerHTML=`<h3>${f.b}</h3><p>${f.d}</p>`;
+ const seen=new Set();
+ rlist.innerHTML=f.r.filter(r=>r[7]&&!seen.has(r[4])&&seen.add(r[4])).map(r=>`<div><i style="background:${C[r[6]]}"></i><span><b>${r[4]}</b> · ${r[7]}</span></div>`).join('')+(f.ex||[]).map(([n,d,k])=>`<div><i style="background:${C[k]}"></i><span><b>${n}</b> · ${d}</span></div>`).join('')+(f.path?'<div><i style="border:0;border-top:3px dashed #BF3327;height:0;margin-top:10px"></i><span><b>재하의 출근길</b> · 계단에서 3소대장실까지, 중대장실 앞 복도</span></div>':'');
+ for(const b of floors.children)b.setAttribute('aria-pressed',b.dataset.id==id);};
+floors.addEventListener('click',e=>{const b=e.target.closest('button');if(b)floor(b.dataset.id)});
+floor('b2');
+
+const tabs=['people','unit','base','rooms'];
+const route=()=>{const h=location.hash.slice(1),cur=tabs.includes(h)?h:'people';
+ for(const id of tabs)document.getElementById('v-'+id).hidden=id!=cur;
+ for(const a of document.querySelectorAll('.tabs a'))a.toggleAttribute('aria-current',a.dataset.tab==cur),a.dataset.tab==cur&&a.setAttribute('aria-current','page');
+ if(cur=='people')drawG();};
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
